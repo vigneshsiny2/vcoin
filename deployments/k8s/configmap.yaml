@@ -1,0 +1,27 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: exchange-config
+  namespace: exchange-prod
+data:
+  DB_HOST: "exchange-db.cluster-ro.abcdef123.us-east-1.rds.amazonaws.com"
+  DB_PORT: "5432"
+  DB_NAME: "exchange"
+  
+  REDIS_HOST: "exchange-redis.abcdef123.us-east-1.elasticache.amazonaws.com"
+  REDIS_PORT: "6379"
+  
+  KAFKA_BROKERS: "b-1.exchange-msk.abc.c1.kafka.us-east-1.amazonaws.com:9092,b-2.exchange-msk.abc.c1.kafka.us-east-1.amazonaws.com:9092,b-3.exchange-msk.abc.c1.kafka.us-east-1.amazonaws.com:9092"
+  
+  LOG_LEVEL: "info"
+  
+  # Feature Flags
+  FF_ENABLE_NEW_RISK_MODEL: "true"
+  FF_ENABLE_AUTO_WITHDRAWALS: "false"
+
+  # Internal Service URLs
+  USER_SERVICE_URL: "http://user-service:8081"
+  ORDER_SERVICE_URL: "http://order-service:8082"
+  LEDGER_SERVICE_URL: "http://ledger-service:8083"
+  ADMIN_SERVICE_URL: "http://admin-service:8087"
+  WALLET_SERVICE_URL: "http://wallet-service:8089"

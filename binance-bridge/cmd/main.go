@@ -1,0 +1,17 @@
+package main
+
+import (
+"fmt"
+"net/http"
+"log"
+)
+
+func main() {
+http.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
+
+port := "8085"
+fmt.Printf("Starting binance-bridge on port %s\n", port)
+if err := http.ListenAndServe(":"+port, nil); err != nil {
+%v", err)
+}
+}

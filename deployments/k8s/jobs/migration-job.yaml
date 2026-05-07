@@ -1,0 +1,23 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: db-migration
+  namespace: exchange-prod
+spec:
+  backoffLimit: 3
+  template:
+    spec:
+      containers:
+      - name: migration
+        image: ${ECR_REPO}/migration:latest
+        command:
+        - "migrate"
+        - "-path"
+        - "/migrations"
+        - "-database"
+        - "postgres://exchange_admin:${DB_PASSWORD}@exchange-prod-db.abcdef123.us-east-1.rds.amazonaws.com:5432/exchange?sslmode=require"
+        - "up"
+        envFrom:
+        - secretRef:
+            name: exchange-secrets
+      restartPolicy: Never

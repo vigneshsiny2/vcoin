@@ -1,0 +1,108 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: grafana
+  namespace: exchange-prod
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: grafana
+  template:
+    metadata:
+      labels:
+        app: grafana
+    spec:
+      containers:
+        - name: grafana
+          image: grafana/grafana:10.1.1
+          ports:
+            - containerPort: 3000
+          env:
+            - name: GF_SECURITY_ADMIN_PASSWORD
+              value: "admin" # Change in actual production Secret
+          volumeMounts:
+            - name: grafana-storage
+              mountPath: /var/lib/grafana
+            - name: grafana-dashboards
+              mountPath: /etc/grafana/provisioning/dashboards
+      volumes:
+        - name: grafana-storage
+          persistentVolumeClaim:
+            claimName: grafana-pvc
+        - name: grafana-dashboards
+          configMap:
+            name: grafana-dashboards
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: grafana-pvc
+  namespace: exchange-prod
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 10Gi
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboards
+  namespace: exchange-prod
+data:
+  dashboards.yaml: |
+    apiVersion: 1
+    providers:
+    - name: 'default'
+      orgId: 1
+      folder: ''
+      type: file
+      disableDeletion: false
+      updateIntervalSeconds: 10
+      options:
+        path: /etc/grafana/provisioning/dashboards
+  service-health.json: |
+    {
+      "title": "Service Health Overview",
+      "panels": [
+        { "type": "stat", "title": "API Gateway Req/Sec", "targets": [{"expr": "rate(http_requests_total{app='api-gateway'}[1m])"}] }
+      ]
+    }
+  order-flow.json: |
+    {
+      "title": "Order Flow Metrics",
+      "panels": [
+        { "type": "timeseries", "title": "Orders Created/Filled/Cancelled", "targets": [{"expr": "rate(order_created_total[1m])"}, {"expr": "rate(order_filled_total[1m])"}] }
+      ]
+    }
+  websocket.json: |
+    {
+      "title": "WebSocket Connections",
+      "panels": [
+        { "type": "gauge", "title": "Active Connections", "targets": [{"expr": "sum(ws_active_connections)"}] }
+      ]
+    }
+  ledger.json: |
+    {
+      "title": "Ledger Transaction Rate",
+      "panels": [
+        { "type": "timeseries", "title": "TX/sec", "targets": [{"expr": "rate(ledger_transactions_total[1m])"}] }
+      ]
+    }
+  risk.json: |
+    {
+      "title": "Risk Engine Metrics",
+      "panels": [
+        { "type": "timeseries", "title": "Liquidations / Margin Calls", "targets": [{"expr": "rate(risk_liquidations_total[1m])"}] },
+        { "type": "stat", "title": "House Exposure by Symbol", "targets": [{"expr": "sum(house_exposure_usd) by (symbol)"}] }
+      ]
+    }
+  binance.json: |
+    {
+      "title": "Binance Bridge Status",
+      "panels": [
+        { "type": "timeseries", "title": "Price Update Latency", "targets": [{"expr": "binance_price_latency_ms"}] }
+      ]
+    }

@@ -1,0 +1,117 @@
+version: '3.8'
+
+services:
+  # Using Air for hot-reload in development
+  api-gateway:
+    build:
+      context: ./api-gateway
+      target: builder # Only build the first stage
+    command: air -c .air.toml
+    volumes:
+      - ./api-gateway:/app
+    ports:
+      - "4000:4000" # Debug port
+
+  user-service:
+    build:
+      context: ./user-service
+      target: builder
+    command: air -c .air.toml
+    volumes:
+      - ./user-service:/app
+    ports:
+      - "4001:4000"
+
+  order-service:
+    build:
+      context: ./order-service
+      target: builder
+    command: air -c .air.toml
+    volumes:
+      - ./order-service:/app
+    ports:
+      - "4002:4000"
+
+  ledger-service:
+    build:
+      context: ./ledger-service
+      target: builder
+    command: air -c .air.toml
+    volumes:
+      - ./ledger-service:/app
+    ports:
+      - "4003:4000"
+
+  hedge-engine:
+    build:
+      context: ./hedge-engine
+      target: builder
+    command: air -c .air.toml
+    volumes:
+      - ./hedge-engine:/app
+    ports:
+      - "4004:4000"
+
+  binance-bridge:
+    build:
+      context: ./binance-bridge
+      target: builder
+    command: air -c .air.toml
+    volumes:
+      - ./binance-bridge:/app
+    ports:
+      - "4005:4000"
+
+  risk-engine:
+    build:
+      context: ./risk-engine
+      target: builder
+    command: air -c .air.toml
+    volumes:
+      - ./risk-engine:/app
+    ports:
+      - "4006:4000"
+
+  admin-service:
+    build:
+      context: ./admin-service
+      target: builder
+    command: air -c .air.toml
+    volumes:
+      - ./admin-service:/app
+    ports:
+      - "4007:4000"
+
+  notification-service:
+    build:
+      context: ./notification-service
+      target: builder
+    command: air -c .air.toml
+    volumes:
+      - ./notification-service:/app
+    ports:
+      - "4008:4000"
+
+  wallet-service:
+    build:
+      context: ./wallet-service
+      target: builder
+    command: air -c .air.toml
+    volumes:
+      - ./wallet-service:/app
+    ports:
+      - "4009:4000"
+
+  websocket-service:
+    build:
+      context: ./websocket-service
+      target: builder
+    command: air -c .air.toml
+    volumes:
+      - ./websocket-service:/app
+    ports:
+      - "4010:4000"
+
+  postgres:
+    environment:
+      POSTGRES_LOG_STATEMENT: 'all' # Verbose logging for DB
